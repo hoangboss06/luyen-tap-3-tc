@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRƯỜNG TCCN HẢI PHÒNG - LUYỆN TẬP 3 (CHRISTMAS EDITION)</title>
+  <!-- Google Fonts supporting Vietnamese diacritics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Nunito"', 'sans-serif'],
+            display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              800: '#0f3d2e',
+              900: '#0a291f',
+              950: '#061a14',
+            },
+            xmasred: {
+              500: '#e11d48',
+              600: '#c81e3a',
+              700: '#9f1239',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Festive Background & Snow Animation */
+    body {
+      background: radial-gradient(circle at top, #134e3a 0%, #0a291f 55%, #061a14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      color: #1e293b;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .glass-dark {
+      background: rgba(15, 61, 46, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    /* Snowflakes */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.75);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+      100% { transform: translateY(115vh) rotate(360deg); opacity: 0.2; }
+    }
+
+    /* Matching Card Active Glow */
+    .match-selected {
+      box-shadow: 0 0 0 4px #fbbf24, 0 10px 20px rgba(245, 158, 11, 0.35) !important;
+      transform: translateY(-2px);
+    }
+
+    /* Subtle festive garland border */
+    .garland-border {
+      background: repeating-linear-gradient(
+        90deg,
+        #c81e3a 0px, #c81e3a 24px,
+        #0f3d2e 24px, #0f3d2e 48px,
+        #fbbf24 48px, #fbbf24 64px
+      );
+      height: 6px;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0a291f; }
+    ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 999px; }
+
+    /* Print / Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Animated Snowflakes Background -->
+  <div id="snowContainer" class="snow-container" aria-hidden="true"></div>
+
+  <!-- Custom Toast / Message Box (No alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Festive Garland Top Accent -->
+    <div class="garland-border rounded-t-2xl"></div>
+
+    <!-- Header -->
+    <header class="glass-dark rounded-b-2xl p-4 sm:p-6 mb-6 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <!-- Festive Icon Badge -->
+          <div class="shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-xmasred-600 to-xmasred-700 border-2 border-gold-400 flex items-center justify-center shadow-lg">
+            <svg class="w-9 h-9 text-gold-300" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6L20 26h24L32 6z" fill="#16a34a" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M32 18L16 40h32L32 18z" fill="#15803d" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M32 30L12 52h40L32 30z" fill="#166534" stroke="#fbbf24" stroke-width="2"/>
+              <rect x="28" y="52" width="8" height="8" rx="1" fill="#78350f"/>
+              <circle cx="32" cy="7" r="4" fill="#fbbf24"/>
+              <circle cx="26" cy="34" r="3" fill="#e11d48"/>
+              <circle cx="38" cy="44" r="3" fill="#fbbf24"/>
+              <circle cx="22" cy="46" r="2.5" fill="#f8fafc"/>
+            </svg>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/50 text-gold-300 text-xs font-bold tracking-wide mb-1">
+              <span>🎄</span> MERRY CHRISTMAS & HAPPY NEW YEAR <span>✨</span>
+            </div>
+            <h1 class="font-display text-lg sm:text-2xl font-extrabold text-white leading-tight">
+              TRƯỜNG TCCN HẢI PHÒNG - LUYỆN TẬP 3 <span class="text-gold-400">(CHRISTMAS EDITION)</span>
+            </h1>
+            <p class="text-emerald-100/90 text-xs sm:text-sm mt-0.5">
+              Bài luyện tập Tiếng Anh tương tác: Từ vựng & Ngữ pháp (4 Tasks • 92 câu hỏi • 45 phút)
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Right Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div id="headerTimerBox" class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-xmasred-600 border border-gold-300 text-white font-bold shadow-lg">
+            <span>⏱️</span>
+            <span id="timerDisplay" class="font-mono text-lg tracking-wider">45:00</span>
+          </div>
+          <button id="btnNavPractice" onclick="switchView('practice')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gold-400 text-pine-950 hover:bg-gold-300 transition shadow-md flex items-center gap-1.5">
+            <span>📝</span> Bài luyện tập
+          </button>
+          <button id="btnNavTeacher" onclick="switchView('teacher')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-gold-400/50 transition shadow-md flex items-center gap-1.5">
+            <span>📊</span> Giáo viên / Bảng điểm
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Student Info Bar (visible during quiz) -->
+      <div id="studentBanner" class="hidden mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-100">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">
+            👤 Học sinh: <strong id="bannerName" class="text-gold-300"></strong>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">
+            🏫 Lớp: <strong id="bannerClass" class="text-gold-300"></strong>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">
+            🔁 Lần làm thứ: <strong id="bannerAttempt" class="text-gold-300">1</strong>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="firebaseStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Đang kết nối Firebase
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 1: ENTRY FORM / START SCREEN                             -->
+    <!-- ============================================================ -->
+    <section id="viewStart" class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-xmasred-600/10 text-xmasred-700 font-bold text-sm mb-3 border border-xmasred-500/20">
+          <span>🎅</span> Khuyến khích làm lại để đạt trên 8 điểm! <span>🎁</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-pine-900">
+          Thông tin học sinh trước khi làm bài
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2">
+          Hãy điền đầy đủ Họ và tên, Tên lớp để hệ thống lưu kết quả và đồng bộ lên bảng điểm của giáo viên.
+        </p>
+      </div>
+
+      <form id="startForm" onsubmit="handleStart(event)" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentName" class="block text-sm font-bold text-pine-900 mb-1.5">
+              Họ và tên học sinh <span class="text-xmasred-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="studentName"
+              placeholder="Ví dụ: Nguyễn Minh Anh"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-xmasred-500 focus:ring-4 focus:ring-xmasred-500/15 outline-none text-slate-900 font-semibold transition"
+              required
+            />
+            <p id="nameError" class="hidden text-xs font-bold text-xmasred-600 mt-1">
+              ⚠️ Vui lòng nhập họ và tên tối thiểu 9 ký tự.
+            </p>
+          </div>
+
+          <div>
+            <label for="studentClass" class="block text-sm font-bold text-pine-900 mb-1.5">
+              Lớp <span class="text-xmasred-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="studentClass"
+              placeholder="Ví dụ: 10A1 hoặc K24-CNTT"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-xmasred-500 focus:ring-4 focus:ring-xmasred-500/15 outline-none text-slate-900 font-semibold transition"
+              required
+            />
+            <p id="classError" class="hidden text-xs font-bold text-xmasred-600 mt-1">
+              ⚠️ Vui lòng nhập tên lớp tối thiểu 3 ký tự.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rules Box -->
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 sm:p-5 space-y-2.5 text-sm text-pine-900">
+          <h3 class="font-bold text-base flex items-center gap-2 text-pine-800">
+            <span>🔔</span> Hướng dẫn & Quy định làm bài
+          </h3>
+          <ul class="space-y-1.5 list-disc list-inside text-slate-700">
+            <li>Thời gian làm bài: <strong>45 phút</strong> (hệ thống tự động nộp bài khi hết giờ).</li>
+            <li><strong>Task 1 (16 từ) & Task 2 (10 từ):</strong> Nối từ tiếng Anh với hình minh họa SVG (bấm vào từ để nghe phát âm Anh-Mỹ 🇺🇸), sau đó nhập nghĩa tiếng Việt ở cuối mỗi task (không phân biệt hoa/thường, có sẵn ngân hàng nghĩa).</li>
+            <li><strong>Task 3 (20 câu) & Task 4 (20 câu):</strong> Chọn đáp án đúng. Thứ tự câu hỏi được <strong>xáo trộn</strong> mỗi lần làm bài, nhưng thứ tự đáp án A/B/C/D giữ nguyên.</li>
+            <li>Học sinh <strong>chỉ biết điểm sau khi hoàn thành và nộp toàn bộ bài</strong>.</li>
+            <li>Hệ thống lưu lịch sử làm bài (Lần 1, Lần 2, Lần 3...) và điểm cao nhất. <strong>Khuyến khích làm lại để đạt trên 8.0 điểm!</strong></li>
+          </ul>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-xmasred-600 via-xmasred-500 to-xmasred-600 hover:from-xmasred-700 hover:to-xmasred-700 text-white font-display font-extrabold text-lg shadow-xl hover:shadow-2xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 border-2 border-gold-300">
+          <span>🎄</span> BẮT ĐẦU LÀM BÀI (45:00) <span>🚀</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 2: QUIZ INTERFACE (4 SEPARATE TASK TABS)                 -->
+    <!-- ============================================================ -->
+    <section id="viewQuiz" class="hidden space-y-5">
+      <!-- Task Navigation Tabs & Progress -->
+      <div class="glass-dark rounded-2xl p-3 sm:p-4 shadow-xl">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3" id="taskTabs">
+          <button onclick="switchTask(1)" data-tab="1" class="task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border">
+            <span class="text-xs opacity-80">Task 1 • Từ vựng</span>
+            <span class="text-sm sm:text-base flex items-center justify-between">
+              <span>🏃 Hành động & Thể thao</span>
+              <span id="progTab1" class="text-xs px-2 py-0.5 rounded-full bg-white/20">0/32</span>
+            </span>
+          </button>
+          <button onclick="switchTask(2)" data-tab="2" class="task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border">
+            <span class="text-xs opacity-80">Task 2 • Từ vựng</span>
+            <span class="text-sm sm:text-base flex items-center justify-between">
+              <span>🏙️ Địa điểm</span>
+              <span id="progTab2" class="text-xs px-2 py-0.5 rounded-full bg-white/20">0/20</span>
+            </span>
+          </button>
+          <button onclick="switchTask(3)" data-tab="3" class="task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border">
+            <span class="text-xs opacity-80">Task 3 • Ngữ pháp</span>
+            <span class="text-sm sm:text-base flex items-center justify-between">
+              <span>⏳ Chọn thì đúng</span>
+              <span id="progTab3" class="text-xs px-2 py-0.5 rounded-full bg-white/20">0/20</span>
+            </span>
+          </button>
+          <button onclick="switchTask(4)" data-tab="4" class="task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border">
+            <span class="text-xs opacity-80">Task 4 • Ngữ pháp</span>
+            <span class="text-sm sm:text-base flex items-center justify-between">
+              <span>🕰️ Quá khứ đơn</span>
+              <span id="progTab4" class="text-xs px-2 py-0.5 rounded-full bg-white/20">0/20</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="mt-3 flex items-center gap-3">
+          <div class="flex-1 h-2.5 bg-black/30 rounded-full overflow-hidden">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-gold-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="overallProgressText" class="text-xs font-bold text-gold-300 whitespace-nowrap">0 / 92 câu đã làm</span>
+        </div>
+      </div>
+
+      <!-- TASK 1 CONTENT -->
+      <div id="taskPanel1" class="task-panel glass-card rounded-3xl p-4 sm:p-7 space-y-8">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-xmasred-600/10 text-xmasred-700 font-bold text-xs mb-1">TASK 1 • 16 TỪ VỰNG</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-pine-900">Hành động & Thể thao (Actions & Sports)</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">🔊 Bấm vào từ tiếng Anh để nghe phát âm Anh-Mỹ</span>
+        </div>
+
+        <!-- Part 1A: Matching -->
+        <div>
+          <h3 class="font-bold text-lg text-pine-800 mb-2 flex items-center gap-2">
+            <span>🧩</span> Part 1A: Nối từ tiếng Anh với hình minh họa tương ứng
+          </h3>
+          <p class="text-sm text-slate-600 mb-4">
+            Cách làm: Nhấn chọn 1 <strong>từ tiếng Anh</strong> (hoặc 1 <strong>hình minh họa</strong>), sau đó nhấn vào cặp tương ứng để nối. Nhấn lại vào cặp đã nối để hủy nối.
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Words Column -->
+            <div class="lg:col-span-4 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Từ tiếng Anh (đã xáo trộn)</div>
+              <div id="task1Words" class="grid grid-cols-2 lg:grid-cols-1 gap-2"></div>
+            </div>
+            <!-- SVG Illustrations Grid -->
+            <div class="lg:col-span-8">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Hình minh họa (đã xáo trộn)</div>
+              <div id="task1Images" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 1B: Vietnamese Meanings -->
+        <div class="pt-6 border-t-2 border-dashed border-slate-200">
+          <h3 class="font-bold text-lg text-pine-800 mb-2 flex items-center gap-2">
+            <span>✍️</span> Part 1B: Viết nghĩa tiếng Việt cho các từ sau
+          </h3>
+          <p class="text-sm text-slate-600 mb-3">
+            Chấp nhận cả chữ viết hoa và chữ viết thường. Bạn có thể tham khảo hoặc <strong>bấm chọn</strong> từ trong ngân hàng nghĩa tiếng Việt bên dưới để điền nhanh.
+          </p>
+          <!-- Meaning Pool -->
+          <div class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">🎁 Pool nghĩa tiếng Việt (đã xáo trộn):</div>
+            <div id="task1MeaningPool" class="flex flex-wrap gap-2"></div>
+          </div>
+          <!-- Inputs Grid -->
+          <div id="task1MeaningInputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TASK 2 CONTENT -->
+      <div id="taskPanel2" class="task-panel hidden glass-card rounded-3xl p-4 sm:p-7 space-y-8">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-xmasred-600/10 text-xmasred-700 font-bold text-xs mb-1">TASK 2 • 10 TỪ VỰNG</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-pine-900">Địa điểm (Places in Town)</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">🔊 Bấm vào từ tiếng Anh để nghe phát âm Anh-Mỹ</span>
+        </div>
+
+        <!-- Part 2A: Matching -->
+        <div>
+          <h3 class="font-bold text-lg text-pine-800 mb-2 flex items-center gap-2">
+            <span>🧩</span> Part 2A: Nối từ tiếng Anh với hình minh họa tương ứng
+          </h3>
+          <p class="text-sm text-slate-600 mb-4">
+            Nhấn chọn 1 từ tiếng Anh và 1 hình minh họa tương ứng để nối. Nhấn vào cặp đã nối nếu muốn chọn lại.
+          </p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-4 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Từ tiếng Anh (đã xáo trộn)</div>
+              <div id="task2Words" class="grid grid-cols-2 lg:grid-cols-1 gap-2"></div>
+            </div>
+            <div class="lg:col-span-8">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Hình minh họa (đã xáo trộn)</div>
+              <div id="task2Images" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 2B: Vietnamese Meanings -->
+        <div class="pt-6 border-t-2 border-dashed border-slate-200">
+          <h3 class="font-bold text-lg text-pine-800 mb-2 flex items-center gap-2">
+            <span>✍️</span> Part 2B: Viết nghĩa tiếng Việt cho các từ sau
+          </h3>
+          <p class="text-sm text-slate-600 mb-3">
+            Chấp nhận cả chữ viết hoa và chữ viết thường. Tham khảo hoặc bấm chọn từ trong Pool nghĩa bên dưới.
+          </p>
+          <div class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">🎁 Pool nghĩa tiếng Việt (đã xáo trộn):</div>
+            <div id="task2MeaningPool" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="task2MeaningInputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TASK 3 CONTENT -->
+      <div id="taskPanel3" class="task-panel hidden glass-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-xmasred-600/10 text-xmasred-700 font-bold text-xs mb-1">TASK 3 • 20 CÂU NGỮ PHÁP</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-pine-900">
+            Chọn thì đúng cho mỗi câu sau
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Present simple / Present continuous / Past simple / Past continuous (Thứ tự câu đã xáo trộn, thứ tự đáp án A/B/C/D giữ nguyên).
+          </p>
+        </div>
+        <div id="task3Questions" class="space-y-4"></div>
+      </div>
+
+      <!-- TASK 4 CONTENT -->
+      <div id="taskPanel4" class="task-panel hidden glass-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-xmasred-600/10 text-xmasred-700 font-bold text-xs mb-1">TASK 4 • 20 CÂU NGỮ PHÁP</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-pine-900">
+            Điền từ thích hợp vào chỗ trống sử dụng thì quá khứ đơn
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Chọn đáp án đúng nhất A, B, C hoặc D (Thứ tự câu đã xáo trộn, thứ tự đáp án giữ nguyên).
+          </p>
+        </div>
+        <div id="task4Questions" class="space-y-4"></div>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <div class="glass-dark rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <button id="btnPrevTask" onclick="prevTask()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition disabled:opacity-40">
+          ⬅️ Task trước
+        </button>
+
+        <button onclick="requestSubmitModal()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-pine-950 font-extrabold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+          <span>✅</span> NỘP TOÀN BỘ BÀI & XEM ĐIỂM
+        </button>
+
+        <button id="btnNextTask" onclick="nextTask()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition disabled:opacity-40">
+          Task tiếp theo ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 3: RESULTS SCREEN                                        -->
+    <!-- ============================================================ -->
+    <section id="viewResults" class="hidden glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
+      <div class="text-center">
+        <div id="resultBadgeIcon" class="text-6xl mb-2">🎉</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-pine-900">
+          KẾT QUẢ BÀI LUYỆN TẬP 3
+        </h2>
+        <p class="text-slate-600 mt-1 text-sm sm:text-base">
+          Học sinh: <strong id="resStudentName" class="text-pine-900"></strong> • Lớp: <strong id="resStudentClass" class="text-pine-900"></strong> • Lần làm thứ: <strong id="resAttempt" class="text-xmasred-600"></strong>
+        </p>
+
+        <!-- Big Score Circle -->
+        <div class="mt-6 inline-flex flex-col items-center justify-center w-44 h-44 rounded-full border-8 shadow-xl" id="resScoreCircle">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tổng điểm</span>
+          <span id="resTotalScore" class="font-display text-5xl font-extrabold text-pine-900">0.00</span>
+          <span class="text-sm font-bold text-slate-500">/ 10.0 điểm</span>
+        </div>
+
+        <p id="resMotivationMsg" class="mt-5 text-base sm:text-lg font-bold px-5 py-3 rounded-2xl inline-block"></p>
+      </div>
+
+      <!-- Task Breakdown -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="resBreakdown"></div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-slate-200">
+        <button onclick="retakeQuiz()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-xmasred-600 to-xmasred-500 hover:from-xmasred-700 hover:to-xmasred-600 text-white font-extrabold shadow-lg transition flex items-center gap-2">
+          <span>🔁</span> Làm lại bài (Xáo trộn câu mới)
+        </button>
+        <button onclick="switchView('teacher')" class="px-6 py-3.5 rounded-2xl bg-pine-800 hover:bg-pine-900 text-gold-300 font-bold shadow-lg transition flex items-center gap-2">
+          <span>📊</span> Xem bảng điểm lớp
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 4: TEACHER DASHBOARD / SCOREBOARD & EXCEL EXPORT         -->
+    <!-- ============================================================ -->
+    <section id="viewTeacher" class="hidden glass-card rounded-3xl p-5 sm:p-8 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-pine-800 text-gold-300 font-bold text-xs mb-1">DÀNH CHO GIÁO VIÊN</span>
+          <h2 class="font-display text-2xl font-extrabold text-pine-900">
+            Bảng điểm Luyện tập 3 (Firebase / Local)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Đồng bộ dữ liệu thời gian thực từ Firebase Realtime Database và xuất file Excel (.xls) chuẩn tiếng Việt có dấu.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="syncScoreboard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <span>🔄</span> Đồng bộ Firebase / Local
+          </button>
+          <button onclick="exportScoreboardExcel()" class="px-4 py-2.5 rounded-xl bg-xmasred-600 hover:bg-xmasred-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <span>📥</span> Xuất Excel (.xls)
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Summary -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <input
+          type="text"
+          id="teacherSearch"
+          oninput="renderScoreboardTable()"
+          placeholder="🔍 Tìm theo tên học sinh hoặc lớp..."
+          class="w-full sm:w-80 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-pine-800 outline-none text-sm font-medium"
+        />
+        <div class="flex items-center gap-3 text-sm font-bold text-pine-900">
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+            Tổng số HS: <span id="statTotalStudents">0</span>
+          </span>
+          <span class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
+            Đạt ≥ 8.0đ: <span id="statAbove8">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Responsive Table -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-pine-900 text-gold-300">
+            <tr>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">STT</th>
+              <th class="px-4 py-3 border border-pine-800 whitespace-nowrap">Họ và tên học sinh</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Lớp</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Số lần làm</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Điểm Lần 1</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Điểm Lần 2</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Điểm Lần 3</th>
+              <th class="px-3 py-3 border border-pine-800 text-center whitespace-nowrap">Điểm cao nhất</th>
+              <th class="px-4 py-3 border border-pine-800 text-center whitespace-nowrap">Cập nhật gần nhất</th>
+            </tr>
+          </thead>
+          <tbody id="scoreboardBody" class="divide-y divide-slate-200 bg-white">
+            <tr>
+              <td colspan="9" class="text-center py-8 text-slate-500">Đang tải dữ liệu bảng điểm...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Custom Submit Confirmation Modal (No confirm()) -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full text-center space-y-4 border-2 border-gold-400">
+      <div class="text-5xl">🎄</div>
+      <h3 class="font-display text-xl font-extrabold text-pine-900">Xác nhận nộp toàn bộ bài?</h3>
+      <p id="submitModalText" class="text-sm text-slate-600"></p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeSubmitModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+          Quay lại làm tiếp
+        </button>
+        <button onclick="confirmSubmitQuiz()" class="px-5 py-2.5 rounded-xl bg-xmasred-600 hover:bg-xmasred-700 text-white font-bold text-sm shadow-lg transition">
+          ✅ Nộp bài ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FIREBASE INITIALIZATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAw-VHpsr8rbdCLIVJQndKo0-llyuxTRlo",
+      authDomain: "luyen-tap-3-tc.firebaseapp.com",
+      databaseURL: "https://luyen-tap-3-tc-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "luyen-tap-3-tc",
+      storageBucket: "luyen-tap-3-tc.firebasestorage.app",
+      messagingSenderId: "697037570609",
+      appId: "1:697037570609:web:6ace01b44112e8d9334b10",
+      measurementId: "G-B86QWFFMQK"
+    };
+
+    let db = null;
+    const FIREBASE_PATH = "luyen_tap_3_scores";
+    const LOCAL_STORAGE_KEY = "tccn_hp_luyentap3_scores_v1";
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      updateFirebaseBadge(true, "Firebase đã kết nối");
+    } catch (err) {
+      console.error("Firebase init error:", err);
+      updateFirebaseBadge(false, "Chế độ Local (Offline)");
+    }
+
+    function updateFirebaseBadge(online, text) {
+      const badge = document.getElementById("firebaseStatusBadge");
+      if (!badge) return;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span> ${text}`;
+    }
+
+    // =========================================================================
+    // 2. DATA DEFINITIONS (Derived accurately from Luyện tập 3.docx)
+    // =========================================================================
+    const TASK1_WORDS = [
+      { id: "swim", en: "swim", vi: "bơi" },
+      { id: "jump", en: "jump", vi: "nhảy" },
+      { id: "ski", en: "ski", vi: "trượt tuyết" },
+      { id: "draw", en: "draw", vi: "vẽ" },
+      { id: "ride", en: "ride", vi: "cưỡi / đi xe đạp" },
+      { id: "sing", en: "sing", vi: "hát" },
+      { id: "karate", en: "karate", vi: "võ karate" },
+      { id: "football", en: "football", vi: "bóng đá" },
+      { id: "tennis", en: "tennis", vi: "quần vợt" },
+      { id: "yoga", en: "yoga", vi: "tập yoga" },
+      { id: "badminton", en: "badminton", vi: "cầu lông" },
+      { id: "swimming", en: "swimming", vi: "bơi lội" },
+      { id: "jogging", en: "jogging", vi: "chạy bộ chậm" },
+      { id: "aerobics", en: "aerobics", vi: "thể dục nhịp điệu" },
+      { id: "volleyball", en: "volleyball", vi: "bóng chuyền" },
+      { id: "track and field", en: "track and field", vi: "điền kinh" }
+    ];
+
+    const TASK2_WORDS = [
+      { id: "a cinema", en: "a cinema", vi: "rạp chiếu phim" },
+      { id: "a bank", en: "a bank", vi: "ngân hàng" },
+      { id: "a hotel", en: "a hotel", vi: "khách sạn" },
+      { id: "a library", en: "a library", vi: "thư viện" },
+      { id: "a train station", en: "a train station", vi: "nhà ga xe lửa" },
+      { id: "a supermarket", en: "a supermarket", vi: "siêu thị" },
+      { id: "a restaurant", en: "a restaurant", vi: "nhà hàng" },
+      { id: "a post office", en: "a post office", vi: "bưu điện" },
+      { id: "a coffee shop", en: "a coffee shop", vi: "quán cà phê" },
+      { id: "a shopping mall", en: "a shopping mall", vi: "trung tâm mua sắm" }
+    ];
+
+    const TASK3_OPTIONS = [
+      "A. Present simple",
+      "B. Present continuous",
+      "C. Past simple",
+      "D. Past continuous"
+    ];
+
+    const TASK3_DATA = [
+      { id: 1, q: "My uncle always reads the newspaper before breakfast.", ans: "A" },
+      { id: 2, q: "The girls are skipping rope in the playground now.", ans: "B" },
+      { id: 3, q: "We stayed at a small hotel near the beach last summer.", ans: "C" },
+      { id: 4, q: "He was washing his shoes at 6 p.m. yesterday.", ans: "D" },
+      { id: 5, q: "Listen! Someone is playing the guitar in the next room.", ans: "B" },
+      { id: 6, q: "My classmates usually bring sandwiches for lunch.", ans: "A" },
+      { id: 7, q: "I borrowed three comic books from the library two days ago.", ans: "C" },
+      { id: 8, q: "Linda was making a cake when the lights went out.", ans: "D" },
+      { id: 9, q: "Look! The ducks are swimming across the pond.", ans: "B" },
+      { id: 10, q: "Mark sometimes helps his brother water the garden.", ans: "A" },
+      { id: 11, q: "While my sister was studying for her test, my brother was playing video games yesterday evening.", ans: "D" },
+      { id: 12, q: "The children are building a sandcastle at the moment.", ans: "B" },
+      { id: 13, q: "She didn't catch the early bus yesterday morning.", ans: "C" },
+      { id: 14, q: "The earth goes around the sun once every year.", ans: "A" },
+      { id: 15, q: "The tourists were taking photos when it suddenly started to rain last afternoon.", ans: "D" },
+      { id: 16, q: "They painted their living room blue a month ago.", ans: "C" },
+      { id: 17, q: "Look! That naughty cat is always knocking the cups off the table.", ans: "B" },
+      { id: 18, q: "Bears usually sleep in caves during the cold winter.", ans: "A" },
+      { id: 19, q: "Listen! The thunder is rumbling while the heavy rain is pouring outside.", ans: "B" },
+      { id: 20, q: "I was cycling home from school at the moment my bike chain broke yesterday.", ans: "D" }
+    ];
+
+    const TASK4_DATA = [
+      { id: 1, q: "My sister __________ her bedroom yesterday morning.", opts: ["A. clean", "B. cleaned", "C. cleans", "D. was cleaning"], ans: "B" },
+      { id: 2, q: "We __________ a big bowl of pho for breakfast this morning.", opts: ["A. eated", "B. eat", "C. ate", "D. are eating"], ans: "C" },
+      { id: 3, q: "They __________ at the bus stop for twenty minutes yesterday.", opts: ["A. waited", "B. wait", "C. waits", "D. were wait"], ans: "A" },
+      { id: 4, q: "I __________ my best friend at the bookstore two days ago.", opts: ["A. meeted", "B. meet", "C. met", "D. was meeting"], ans: "C" },
+      { id: 5, q: "The movie __________ at 7 p.m. last night.", opts: ["A. start", "B. started", "C. starts", "D. is starting"], ans: "B" },
+      { id: 6, q: "She __________ a new red dress for the party last Saturday.", opts: ["A. buyed", "B. buys", "C. bought", "D. was buying"], ans: "C" },
+      { id: 7, q: "Tom __________ his grandparents in Nam Dinh last month.", opts: ["A. visit", "B. visits", "C. visited", "D. was visiting"], ans: "C" },
+      { id: 8, q: "My father __________ me to school on his motorbike yesterday.", opts: ["A. drived", "B. drove", "C. drive", "D. was driving"], ans: "B" },
+      { id: 9, q: "The students __________ their teacher with the heavy books yesterday afternoon.", opts: ["A. helped", "B. help", "C. helps", "D. were helped"], ans: "A" },
+      { id: 10, q: "Anna __________ a beautiful postcard to her aunt last week.", opts: ["A. send", "B. sended", "C. sent", "D. is sending"], ans: "C" },
+      { id: 11, q: "We __________ chess together after dinner last night.", opts: ["A. play", "B. plays", "C. played", "D. were played"], ans: "C" },
+      { id: 12, q: "He __________ two glasses of orange juice an hour ago.", opts: ["A. drinked", "B. drank", "C. drink", "D. is drinking"], ans: "B" },
+      { id: 13, q: "My mom __________ the kitchen floor yesterday evening.", opts: ["A. wash", "B. washes", "C. washed", "D. did washed"], ans: "C" },
+      { id: 14, q: "They __________ a cute stray puppy near the park three days ago.", opts: ["A. finded", "B. find", "C. found", "D. were finding"], ans: "C" },
+      { id: 15, q: "I __________ to music before going to bed last night.", opts: ["A. listened", "B. listen", "C. listens", "D. was listen"], ans: "A" },
+      { id: 16, q: "The little boy __________ a glass of milk on the floor this morning.", opts: ["A. breaked", "B. broke", "C. break", "D. is breaking"], ans: "B" },
+      { id: 17, q: "Our class __________ an interesting cartoon in English class yesterday.", opts: ["A. watch", "B. watches", "C. watched", "D. were watched"], ans: "C" },
+      { id: 18, q: "She __________ her keys on the dining table yesterday morning.", opts: ["A. leaved", "B. leave", "C. left", "D. was leaving"], ans: "C" },
+      { id: 19, q: "My brother __________ a hole in the garden to plant a tree last Sunday.", opts: ["A. work", "B. worked", "C. works", "D. was work"], ans: "B" },
+      { id: 20, q: "We __________ a funny story in the school library two days ago.", opts: ["A. readed", "B. reads", "C. read", "D. were reading"], ans: "C" }
+    ];
+
+    // Pair badge colors (16 distinct colors)
+    const PAIR_COLORS = [
+      "#ef4444", "#f97316", "#f59e0b", "#84cc16",
+      "#10b981", "#06b6d4", "#3b82f6", "#6366f1",
+      "#8b5cf6", "#a855f7", "#d946ef", "#ec4899",
+      "#f43f5e", "#14b8a6", "#0284c7", "#4f46e5"
+    ];
+
+    // =========================================================================
+    // 3. CUSTOM CODED SVG ILLUSTRATIONS (Zero external images)
+    // =========================================================================
+    function getIllustrationSVG(id) {
+      const svgs = {
+        // Task 1: Actions & Sports
+        "swim": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <path d="M0 68 Q15 60 30 68 T60 68 T90 68 T120 68 V100 H0Z" fill="#0284c7"/>
+          <path d="M0 78 Q15 70 30 78 T60 78 T90 78 T120 78 V100 H0Z" fill="#38bdf8" opacity="0.6"/>
+          <circle cx="62" cy="48" r="10" fill="#fbbf24"/>
+          <path d="M24 58 Q38 42 54 50" stroke="#0f172a" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M54 54 L42 66" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+          <path d="M22 44 L36 52" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+        "jump": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fef3c7"/>
+          <ellipse cx="50" cy="86" rx="22" ry="5" fill="#d97706" opacity="0.35"/>
+          <path d="M50 74 L50 58" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="50" cy="24" r="9" fill="#0f766e"/>
+          <path d="M50 34 L50 54 M50 39 L30 25 M50 39 L70 25 M50 54 L34 70 M50 54 L66 64" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+        "ski": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#dbeafe"/>
+          <path d="M0 78 L100 48 V100 H0Z" fill="#f8fafc"/>
+          <circle cx="48" cy="28" r="8" fill="#1e293b"/>
+          <path d="M46 36 L42 54 L56 62" stroke="#e11d48" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M46 40 L62 46" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+          <line x1="62" y1="46" x2="72" y2="70" stroke="#475569" stroke-width="2.5"/>
+          <path d="M22 72 L76 56" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`,
+        "draw": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fce7f3"/>
+          <rect x="18" y="18" width="52" height="64" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M26 56 Q38 36 48 52 T62 40" stroke="#ec4899" stroke-width="3" fill="none"/>
+          <g transform="rotate(-40 66 56)">
+            <rect x="62" y="24" width="10" height="44" fill="#fbbf24" rx="1"/>
+            <polygon points="62,68 72,68 67,80" fill="#fde68a"/>
+            <polygon points="65,75 69,75 67,80" fill="#1e293b"/>
+            <rect x="62" y="19" width="10" height="6" fill="#f43f5e" rx="1"/>
+          </g>
+        </svg>`,
+        "ride": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#dcfce7"/>
+          <circle cx="28" cy="68" r="16" fill="none" stroke="#1e293b" stroke-width="4"/>
+          <circle cx="72" cy="68" r="16" fill="none" stroke="#1e293b" stroke-width="4"/>
+          <path d="M28 68 L44 46 L68 46 L72 68 M44 46 L50 68 L28 68" fill="none" stroke="#e11d48" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M64 38 L72 38 L68 46" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="38" y1="42" x2="48" y2="42" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+        "sing": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#ede9fe"/>
+          <rect x="38" y="20" width="24" height="36" rx="12" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+          <line x1="38" y1="32" x2="62" y2="32" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="38" y1="40" x2="62" y2="40" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M30 46 A20 20 0 0 0 70 46" fill="none" stroke="#7c3aed" stroke-width="4"/>
+          <line x1="50" y1="66" x2="50" y2="82" stroke="#7c3aed" stroke-width="4"/>
+          <line x1="36" y1="82" x2="64" y2="82" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+          <text x="72" y="34" font-size="18" fill="#ec4899">♪</text>
+          <text x="16" y="42" font-size="16" fill="#8b5cf6">♫</text>
+        </svg>`,
+        "karate": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fee2e2"/>
+          <circle cx="50" cy="22" r="9" fill="#fde68a"/>
+          <path d="M34 36 L66 36 L62 62 L38 62 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M36 52 L64 52" stroke="#0f172a" stroke-width="6"/>
+          <path d="M46 52 L38 68 M54 52 L62 68" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+          <path d="M34 38 L16 48 M66 38 L82 28" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+        </svg>`,
+        "football": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#dcfce7"/>
+          <circle cx="50" cy="50" r="30" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <polygon points="50,36 62,45 57,59 43,59 38,45" fill="#0f172a"/>
+          <line x1="50" y1="36" x2="50" y2="20" stroke="#0f172a" stroke-width="3"/>
+          <line x1="62" y1="45" x2="77" y2="40" stroke="#0f172a" stroke-width="3"/>
+          <line x1="57" y1="59" x2="67" y2="73" stroke="#0f172a" stroke-width="3"/>
+          <line x1="43" y1="59" x2="33" y2="73" stroke="#0f172a" stroke-width="3"/>
+          <line x1="38" y1="45" x2="23" y2="40" stroke="#0f172a" stroke-width="3"/>
+        </svg>`,
+        "tennis": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fef9c3"/>
+          <g transform="rotate(-35 45 50)">
+            <ellipse cx="45" cy="36" rx="18" ry="22" fill="none" stroke="#e11d48" stroke-width="5"/>
+            <line x1="36" y1="22" x2="36" y2="50" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="45" y1="15" x2="45" y2="57" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="54" y1="22" x2="54" y2="50" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="28" y1="36" x2="62" y2="36" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="41" y="58" width="8" height="28" rx="3" fill="#0f172a"/>
+          </g>
+          <circle cx="72" cy="36" r="10" fill="#a3e635" stroke="#65a30d" stroke-width="2"/>
+          <path d="M64 31 A10 10 0 0 0 80 41" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>`,
+        "yoga": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fae8ff"/>
+          <circle cx="50" cy="24" r="9" fill="#9333ea"/>
+          <path d="M50 35 L50 58" stroke="#c026d3" stroke-width="10" stroke-linecap="round"/>
+          <path d="M50 42 L26 52 L18 42 M50 42 L74 52 L82 42" fill="none" stroke="#9333ea" stroke-width="5" stroke-linecap="round"/>
+          <path d="M30 70 Q50 58 70 70 Q50 82 30 70" fill="none" stroke="#7e22ce" stroke-width="7" stroke-linecap="round"/>
+          <rect x="14" y="79" width="72" height="5" rx="2.5" fill="#e879f9"/>
+        </svg>`,
+        "badminton": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#e0e7ff"/>
+          <g transform="rotate(35 52 50)">
+            <polygon points="34,26 70,26 60,64 44,64" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="42" y1="26" x2="48" y2="64" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="52" y1="26" x2="52" y2="64" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="62" y1="26" x2="56" y2="64" stroke="#94a3b8" stroke-width="1.5"/>
+            <path d="M44 64 A8 8 0 0 0 60 64 Z" fill="#e11d48"/>
+          </g>
+        </svg>`,
+        "swimming": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#cffafe"/>
+          <rect x="14" y="22" width="72" height="56" rx="8" fill="#06b6d4"/>
+          <line x1="14" y1="40" x2="86" y2="40" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4"/>
+          <line x1="14" y1="60" x2="86" y2="60" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="52" cy="50" r="7" fill="#fde047"/>
+          <path d="M32 50 L45 50" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+          <path d="M72 22 L72 78" stroke="#f43f5e" stroke-width="2"/>
+        </svg>`,
+        "jogging": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#ffedd5"/>
+          <circle cx="58" cy="22" r="8" fill="#ea580c"/>
+          <path d="M54 32 L46 52 M46 52 L64 62 L62 80 M46 52 L32 64 L22 76" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M50 38 L68 42 L74 32 M50 38 L34 42 L28 52" fill="none" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>
+          <line x1="14" y1="84" x2="86" y2="84" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+        "aerobics": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#ffe4e6"/>
+          <circle cx="50" cy="22" r="8" fill="#e11d48"/>
+          <path d="M50 32 L50 56" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+          <path d="M50 36 L26 20 M50 36 L74 44" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>
+          <path d="M50 56 L32 80 M50 56 L68 78" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          <rect x="20" y="16" width="8" height="4" rx="1" fill="#0f172a"/>
+          <rect x="72" y="42" width="8" height="4" rx="1" fill="#0f172a"/>
+        </svg>`,
+        "volleyball": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fef3c7"/>
+          <circle cx="50" cy="50" r="28" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+          <path d="M24 44 Q50 56 76 44" fill="none" stroke="#2563eb" stroke-width="4"/>
+          <path d="M36 25 Q52 50 36 75" fill="none" stroke="#eab308" stroke-width="4"/>
+          <path d="M64 25 Q48 50 64 75" fill="none" stroke="#e11d48" stroke-width="4"/>
+        </svg>`,
+        "track and field": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fee2e2"/>
+          <ellipse cx="50" cy="54" rx="38" ry="26" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+          <ellipse cx="50" cy="54" rx="28" ry="18" fill="none" stroke="#ffffff" stroke-width="2"/>
+          <ellipse cx="50" cy="54" rx="18" ry="10" fill="#22c55e" stroke="#ffffff" stroke-width="2"/>
+          <line x1="50" y1="64" x2="50" y2="80" stroke="#ffffff" stroke-width="3"/>
+        </svg>`,
+
+        // Task 2: Places
+        "a cinema": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fef2f2"/>
+          <rect x="16" y="34" width="68" height="48" rx="4" fill="#991b1b"/>
+          <rect x="12" y="22" width="76" height="16" rx="3" fill="#f59e0b" stroke="#991b1b" stroke-width="2"/>
+          <text x="50" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#7f1d1d">CINEMA</text>
+          <rect x="34" y="54" width="32" height="28" fill="#1e293b"/>
+          <circle cx="24" cy="48" r="4" fill="#fde047"/>
+          <circle cx="76" cy="48" r="4" fill="#fde047"/>
+        </svg>`,
+        "a bank": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#ecfdf5"/>
+          <polygon points="50,14 14,34 86,34" fill="#065f46"/>
+          <text x="50" y="30" text-anchor="middle" font-size="12" font-weight="bold" fill="#fbbf24">$</text>
+          <rect x="20" y="34" width="10" height="38" fill="#d1fae5" stroke="#065f46" stroke-width="2"/>
+          <rect x="45" y="34" width="10" height="38" fill="#d1fae5" stroke="#065f46" stroke-width="2"/>
+          <rect x="70" y="34" width="10" height="38" fill="#d1fae5" stroke="#065f46" stroke-width="2"/>
+          <rect x="14" y="72" width="72" height="10" rx="2" fill="#065f46"/>
+        </svg>`,
+        "a hotel": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#eff6ff"/>
+          <rect x="24" y="18" width="52" height="66" rx="4" fill="#1d4ed8"/>
+          <rect x="36" y="12" width="28" height="10" rx="2" fill="#fbbf24"/>
+          <text x="50" y="20" text-anchor="middle" font-size="7" font-weight="bold" fill="#1e3a8a">HOTEL</text>
+          <g fill="#bfdbfe">
+            <rect x="32" y="30" width="9" height="9"/><rect x="46" y="30" width="9" height="9"/><rect x="60" y="30" width="9" height="9"/>
+            <rect x="32" y="46" width="9" height="9"/><rect x="46" y="46" width="9" height="9"/><rect x="60" y="46" width="9" height="9"/>
+          </g>
+          <rect x="42" y="64" width="16" height="20" fill="#fde047"/>
+        </svg>`,
+        "a library": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fffbeb"/>
+          <rect x="18" y="22" width="64" height="60" rx="4" fill="#92400e"/>
+          <rect x="24" y="28" width="14" height="22" fill="#ef4444"/>
+          <rect x="40" y="28" width="12" height="22" fill="#3b82f6"/>
+          <rect x="54" y="28" width="14" height="22" fill="#10b981"/>
+          <rect x="24" y="54" width="16" height="22" fill="#f59e0b"/>
+          <rect x="42" y="54" width="16" height="22" fill="#8b5cf6"/>
+          <rect x="60" y="54" width="16" height="22" fill="#ec4899"/>
+        </svg>`,
+        "a train station": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#e2e8f0"/>
+          <rect x="26" y="24" width="48" height="44" rx="8" fill="#0f172a"/>
+          <rect x="32" y="32" width="36" height="18" rx="3" fill="#38bdf8"/>
+          <circle cx="36" cy="58" r="4" fill="#fde047"/>
+          <circle cx="64" cy="58" r="4" fill="#fde047"/>
+          <line x1="20" y1="84" x2="38" y2="68" stroke="#475569" stroke-width="4"/>
+          <line x1="80" y1="84" x2="62" y2="68" stroke="#475569" stroke-width="4"/>
+          <line x1="28" y1="78" x2="72" y2="78" stroke="#475569" stroke-width="3"/>
+        </svg>`,
+        "a supermarket": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#f0fdf4"/>
+          <path d="M18 32 H82 L76 46 H24 Z" fill="#16a34a"/>
+          <rect x="22" y="46" width="56" height="36" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <path d="M34 56 H48 L46 66 H36 Z" fill="#e11d48"/>
+          <circle cx="38" cy="70" r="2.5" fill="#1e293b"/>
+          <circle cx="44" cy="70" r="2.5" fill="#1e293b"/>
+          <rect x="56" y="54" width="14" height="28" fill="#86efac"/>
+        </svg>`,
+        "a restaurant": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fff7ed"/>
+          <circle cx="50" cy="52" r="26" fill="#ffffff" stroke="#ea580c" stroke-width="4"/>
+          <circle cx="50" cy="52" r="16" fill="#fed7aa"/>
+          <path d="M16 30 V58 M12 30 V42 M20 30 V42" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M84 30 V72 M84 30 Q90 36 84 46" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+        "a post office": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fefce8"/>
+          <rect x="16" y="28" width="68" height="46" rx="4" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+          <path d="M16 28 L50 54 L84 28" fill="none" stroke="#ca8a04" stroke-width="3"/>
+          <circle cx="72" cy="62" r="7" fill="#dc2626"/>
+        </svg>`,
+        "a coffee shop": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#f5f5f4"/>
+          <path d="M26 44 H66 V64 A16 16 0 0 1 50 80 H42 A16 16 0 0 1 26 64 Z" fill="#78350f"/>
+          <path d="M66 50 H74 A8 8 0 0 1 74 66 H66" fill="none" stroke="#78350f" stroke-width="5"/>
+          <line x1="20" y1="84" x2="72" y2="84" stroke="#44403c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M36 34 Q40 26 36 18 M48 34 Q52 26 48 18" fill="none" stroke="#a8a29e" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+        "a shopping mall": `<svg viewBox="0 0 100 100" class="w-full h-20">
+          <rect width="100" height="100" rx="14" fill="#fdf2f8"/>
+          <rect x="18" y="34" width="64" height="48" rx="4" fill="#db2777"/>
+          <rect x="26" y="22" width="48" height="14" rx="2" fill="#fbcfe8"/>
+          <text x="50" y="32" text-anchor="middle" font-size="9" font-weight="bold" fill="#9d174d">MALL</text>
+          <rect x="28" y="48" width="16" height="22" fill="#fef08a"/>
+          <rect x="56" y="48" width="16" height="22" fill="#fef08a"/>
+          <rect x="44" y="60" width="12" height="22" fill="#831843"/>
+        </svg>`
+      };
+      return svgs[id] || `<svg viewBox="0 0 100 100" class="w-full h-20"><rect width="100" height="100" rx="14" fill="#e2e8f0"/><text x="50" y="55" text-anchor="middle" font-size="12" fill="#475569">${id}</text></svg>`;
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      studentName: "",
+      studentClass: "",
+      attemptNumber: 1,
+      currentTask: 1,
+      timeRemaining: 45 * 60,
+      timerInterval: null,
+      quizActive: false,
+
+      // Shuffled order arrays
+      t1WordsOrder: [],
+      t1ImagesOrder: [],
+      t1PoolOrder: [],
+      t2WordsOrder: [],
+      t2ImagesOrder: [],
+      t2PoolOrder: [],
+      t3Order: [],
+      t4Order: [],
+
+      // Active selections for matching
+      selectedMatchWord: { 1: null, 2: null },
+      selectedMatchImg: { 1: null, 2: null },
+
+      // Student answers
+      t1Matches: {}, // wordId -> imageId
+      t1Meanings: {}, // wordId -> text
+      t2Matches: {},
+      t2Meanings: {},
+      t3Answers: {}, // qId -> 'A'|'B'|'C'|'D'
+      t4Answers: {}, // qId -> 'A'|'B'|'C'|'D'
+
+      activeMeaningInput: { task: 1, id: null },
+      scoreboardRecords: []
+    };
+
+    // =========================================================================
+    // 5. UTILITY FUNCTIONS
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakUS(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("Trình duyệt không hỗ trợ phát âm.", "warn");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const usVoice = voices.find(v => v.lang === "en-US" || v.lang === "en_US");
+        if (usVoice) utter.voice = usVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("Speech synthesis error:", e);
+      }
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const colors = {
+        info: "bg-pine-900 border-gold-400 text-white",
+        success: "bg-emerald-700 border-emerald-300 text-white",
+        warn: "bg-amber-600 border-amber-200 text-white",
+        error: "bg-xmasred-600 border-white text-white"
+      };
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-sm font-bold transition transform ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function normalizeKey(studentClass, studentName) {
+      const raw = `${studentClass.trim().toLowerCase()}__${studentName.trim().toLowerCase()}`;
+      // Remove Firebase forbidden characters . # $ [ ] /
+      return raw
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9_]/g, "_")
+        .replace(/_+/g, "_");
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function createSnowflakes() {
+      const container = document.getElementById("snowContainer");
+      const symbols = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = symbols[i % symbols.length];
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.fontSize = (Math.random() * 14 + 10) + "px";
+        flake.style.animationDuration = (Math.random() * 10 + 9) + "s";
+        flake.style.animationDelay = (-Math.random() * 15) + "s";
+        container.appendChild(flake);
+      }
+    }
+
+    function fireConfetti() {
+      const colors = ["#fbbf24", "#e11d48", "#10b981", "#ffffff", "#38bdf8"];
+      for (let i = 0; i < 45; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti-piece";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (Math.random() * 2 + 2) + "s";
+        c.style.animationDelay = (Math.random() * 0.6) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4500);
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & START LOGIC
+    // =========================================================================
+    function switchView(view) {
+      document.getElementById("viewStart").classList.add("hidden");
+      document.getElementById("viewQuiz").classList.add("hidden");
+      document.getElementById("viewResults").classList.add("hidden");
+      document.getElementById("viewTeacher").classList.add("hidden");
+
+      const btnP = document.getElementById("btnNavPractice");
+      const btnT = document.getElementById("btnNavTeacher");
+
+      if (view === "teacher") {
+        document.getElementById("viewTeacher").classList.remove("hidden");
+        btnT.classList.add("bg-gold-400", "text-pine-950");
+        btnT.classList.remove("bg-white/10", "text-white");
+        btnP.classList.remove("bg-gold-400", "text-pine-950");
+        btnP.classList.add("bg-white/10", "text-white");
+        syncScoreboard(false);
+      } else {
+        btnP.classList.add("bg-gold-400", "text-pine-950");
+        btnP.classList.remove("bg-white/10", "text-white");
+        btnT.classList.remove("bg-gold-400", "text-pine-950");
+        btnT.classList.add("bg-white/10", "text-white");
+
+        if (view === "results") {
+          document.getElementById("viewResults").classList.remove("hidden");
+        } else if (state.quizActive) {
+          document.getElementById("viewQuiz").classList.remove("hidden");
+        } else {
+          document.getElementById("viewStart").classList.remove("hidden");
+        }
+      }
+    }
+
+    function handleStart(e) {
+      e.preventDefault();
+      const name = document.getElementById("studentName").value.trim();
+      const cls = document.getElementById("studentClass").value.trim();
+      const nameErr = document.getElementById("nameError");
+      const clsErr = document.getElementById("classError");
+
+      let valid = true;
+      if (name.length < 9) { nameErr.classList.remove("hidden"); valid = false; }
+      else nameErr.classList.add("hidden");
+
+      if (cls.length < 3) { clsErr.classList.remove("hidden"); valid = false; }
+      else clsErr.classList.add("hidden");
+
+      if (!valid) return;
+
+      state.studentName = name;
+      state.studentClass = cls;
+
+      // Determine current attempt number from local records
+      const key = normalizeKey(cls, name);
+      const localMap = loadLocalRecords();
+      const existing = localMap[key];
+      state.attemptNumber = existing ? (Number(existing.attempts) || 0) + 1 : 1;
+
+      initQuizAttempt();
+    }
+
+    function initQuizAttempt() {
+      // Shuffle all required lists
+      state.t1WordsOrder = shuffle(TASK1_WORDS);
+      state.t1ImagesOrder = shuffle(TASK1_WORDS);
+      state.t1PoolOrder = shuffle(TASK1_WORDS.map(w => w.vi));
+
+      state.t2WordsOrder = shuffle(TASK2_WORDS);
+      state.t2ImagesOrder = shuffle(TASK2_WORDS);
+      state.t2PoolOrder = shuffle(TASK2_WORDS.map(w => w.vi));
+
+      state.t3Order = shuffle(TASK3_DATA);
+      state.t4Order = shuffle(TASK4_DATA);
+
+      // Reset answers
+      state.t1Matches = {}; state.t1Meanings = {};
+      state.t2Matches = {}; state.t2Meanings = {};
+      state.t3Answers = {}; state.t4Answers = {};
+      state.selectedMatchWord = { 1: null, 2: null };
+      state.selectedMatchImg = { 1: null, 2: null };
+
+      // UI banner
+      document.getElementById("bannerName").textContent = state.studentName;
+      document.getElementById("bannerClass").textContent = state.studentClass;
+      document.getElementById("bannerAttempt").textContent = state.attemptNumber;
+      document.getElementById("studentBanner").classList.remove("hidden");
+      document.getElementById("headerTimerBox").classList.remove("hidden");
+      document.getElementById("headerTimerBox").classList.add("flex");
+
+      state.quizActive = true;
+      state.timeRemaining = 45 * 60;
+      startTimer();
+
+      renderTask1();
+      renderTask2();
+      renderTask3();
+      renderTask4();
+      updateProgress();
+      switchView("practice");
+      switchTask(1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function retakeQuiz() {
+      state.attemptNumber += 1;
+      initQuizAttempt();
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      renderTimer();
+      state.timerInterval = setInterval(() => {
+        state.timeRemaining -= 1;
+        renderTimer();
+        if (state.timeRemaining <= 0) {
+          clearInterval(state.timerInterval);
+          showToast("Hết giờ! Hệ thống tự động nộp bài.", "warn");
+          finalizeAndSubmitQuiz();
+        }
+      }, 1000);
+    }
+
+    function renderTimer() {
+      const m = Math.floor(Math.max(0, state.timeRemaining) / 60);
+      const s = Math.max(0, state.timeRemaining) % 60;
+      document.getElementById("timerDisplay").textContent =
+        `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function switchTask(num) {
+      state.currentTask = num;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`taskPanel${i}`);
+        const tab = document.querySelector(`[data-tab="${i}"]`);
+        if (i === num) {
+          panel.classList.remove("hidden");
+          tab.className = "task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border-2 border-gold-400 bg-gold-400 text-pine-950 shadow-lg";
+        } else {
+          panel.classList.add("hidden");
+          tab.className = "task-tab p-3 rounded-xl font-bold text-left transition flex flex-col gap-1 border border-white/20 bg-white/10 text-white hover:bg-white/20";
+        }
+      }
+      document.getElementById("btnPrevTask").disabled = num === 1;
+      document.getElementById("btnNextTask").disabled = num === 4;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevTask() { if (state.currentTask > 1) switchTask(state.currentTask - 1); }
+    function nextTask() { if (state.currentTask < 4) switchTask(state.currentTask + 1); }
+
+    // =========================================================================
+    // 7. RENDERING TASK 1 & TASK 2 (MATCHING + SVG + PRONUNCIATION + MEANINGS)
+    // =========================================================================
+    function getPairBadgeIndex(taskNum, wordId) {
+      const list = taskNum === 1 ? state.t1WordsOrder : state.t2WordsOrder;
+      const matches = taskNum === 1 ? state.t1Matches : state.t2Matches;
+      if (!matches[wordId]) return -1;
+      const pairedKeys = Object.keys(matches);
+      return pairedKeys.indexOf(wordId);
+    }
+
+    function renderMatchingSection(taskNum) {
+      const wordsOrder = taskNum === 1 ? state.t1WordsOrder : state.t2WordsOrder;
+      const imagesOrder = taskNum === 1 ? state.t1ImagesOrder : state.t2ImagesOrder;
+      const matches = taskNum === 1 ? state.t1Matches : state.t2Matches;
+      const wordsContainer = document.getElementById(`task${taskNum}Words`);
+      const imagesContainer = document.getElementById(`task${taskNum}Images`);
+
+      // Reverse map imageId -> wordId
+      const imgToWord = {};
+      Object.entries(matches).forEach(([wId, iId]) => { imgToWord[iId] = wId; });
+
+      wordsContainer.innerHTML = "";
+      wordsOrder.forEach(item => {
+        const pairIdx = getPairBadgeIndex(taskNum, item.id);
+        const isPaired = pairIdx !== -1;
+        const isSelected = state.selectedMatchWord[taskNum] === item.id;
+        const color = isPaired ? PAIR_COLORS[pairIdx % PAIR_COLORS.length] : null;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => onClickWordCard(taskNum, item.id, item.en);
+        btn.className = `w-full px-3 py-2.5 rounded-xl border-2 text-left font-bold text-sm transition flex items-center justify-between gap-2 ${
+          isSelected ? "match-selected border-gold-400 bg-amber-50 text-pine-900" :
+          isPaired ? "bg-white text-slate-900 shadow-sm" :
+          "bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-800"
+        }`;
+        if (isPaired && !isSelected) btn.style.borderColor = color;
+
+        btn.innerHTML = `
+          <span class="flex items-center gap-2 truncate">
+            ${isPaired
+              ? `<span class="shrink-0 w-6 h-6 rounded-full text-white text-xs flex items-center justify-center font-extrabold" style="background:${color}">${pairIdx + 1}</span>`
+              : `<span class="shrink-0 w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-xs flex items-center justify-center">?</span>`
+            }
+            <span class="truncate">${item.en}</span>
+          </span>
+          <span class="shrink-0 text-base" title="Nghe phát âm Anh-Mỹ" onclick="event.stopPropagation(); speakUS('${item.en}')">🔊</span>
+        `;
+        wordsContainer.appendChild(btn);
+      });
+
+      imagesContainer.innerHTML = "";
+      imagesOrder.forEach(item => {
+        const pairedWordId = imgToWord[item.id];
+        const pairIdx = pairedWordId ? getPairBadgeIndex(taskNum, pairedWordId) : -1;
+        const isPaired = pairIdx !== -1;
+        const isSelected = state.selectedMatchImg[taskNum] === item.id;
+        const color = isPaired ? PAIR_COLORS[pairIdx % PAIR_COLORS.length] : null;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => onClickImageCard(taskNum, item.id);
+        card.className = `relative p-2 rounded-2xl border-2 transition flex flex-col items-center justify-center ${
+          isSelected ? "match-selected border-gold-400 bg-amber-50" :
+          isPaired ? "bg-white shadow-md" :
+          "bg-white hover:bg-emerald-50 border-slate-200"
+        }`;
+        if (isPaired && !isSelected) card.style.borderColor = color;
+
+        card.innerHTML = `
+          ${isPaired ? `<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center shadow" style="background:${color}">${pairIdx + 1}</span>` : ""}
+          ${getIllustrationSVG(item.id)}
+        `;
+        imagesContainer.appendChild(card);
+      });
+    }
+
+    function onClickWordCard(taskNum, wordId, wordText) {
+      speakUS(wordText);
+      const matches = taskNum === 1 ? state.t1Matches : state.t2Matches;
+
+      // If already paired, unpair it on click
+      if (matches[wordId]) {
+        delete matches[wordId];
+        state.selectedMatchWord[taskNum] = null;
+        renderMatchingSection(taskNum);
+        updateProgress();
+        return;
+      }
+
+      if (state.selectedMatchWord[taskNum] === wordId) {
+        state.selectedMatchWord[taskNum] = null;
+      } else {
+        state.selectedMatchWord[taskNum] = wordId;
+        if (state.selectedMatchImg[taskNum]) {
+          pairItems(taskNum, wordId, state.selectedMatchImg[taskNum]);
+        }
+      }
+      renderMatchingSection(taskNum);
+    }
+
+    function onClickImageCard(taskNum, imgId) {
+      const matches = taskNum === 1 ? state.t1Matches : state.t2Matches;
+      // Check if image already paired
+      const existingWord = Object.keys(matches).find(w => matches[w] === imgId);
+      if (existingWord) {
+        delete matches[existingWord];
+        state.selectedMatchImg[taskNum] = null;
+        renderMatchingSection(taskNum);
+        updateProgress();
+        return;
+      }
+
+      if (state.selectedMatchImg[taskNum] === imgId) {
+        state.selectedMatchImg[taskNum] = null;
+      } else {
+        state.selectedMatchImg[taskNum] = imgId;
+        if (state.selectedMatchWord[taskNum]) {
+          pairItems(taskNum, state.selectedMatchWord[taskNum], imgId);
+        }
+      }
+      renderMatchingSection(taskNum);
+    }
+
+    function pairItems(taskNum, wordId, imgId) {
+      const matches = taskNum === 1 ? state.t1Matches : state.t2Matches;
+      matches[wordId] = imgId;
+      state.selectedMatchWord[taskNum] = null;
+      state.selectedMatchImg[taskNum] = null;
+      updateProgress();
+    }
+
+    function renderMeaningSection(taskNum) {
+      const words = taskNum === 1 ? TASK1_WORDS : TASK2_WORDS;
+      const poolOrder = taskNum === 1 ? state.t1PoolOrder : state.t2PoolOrder;
+      const meanings = taskNum === 1 ? state.t1Meanings : state.t2Meanings;
+
+      const poolEl = document.getElementById(`task${taskNum}MeaningPool`);
+      poolEl.innerHTML = "";
+      poolOrder.forEach(vi => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "px-3 py-1 rounded-full bg-white hover:bg-amber-200 border border-amber-300 text-xs sm:text-sm font-semibold text-amber-900 shadow-sm transition";
+        chip.textContent = vi;
+        chip.onclick = () => {
+          // Fill into active input or first empty input
+          let targetId = state.activeMeaningInput.task === taskNum ? state.activeMeaningInput.id : null;
+          if (!targetId) {
+            const firstEmpty = words.find(w => !(meanings[w.id] || "").trim());
+            targetId = firstEmpty ? firstEmpty.id : words[0].id;
+          }
+          meanings[targetId] = vi;
+          const inp = document.getElementById(`meaning_${taskNum}_${targetId.replace(/\s+/g, "_")}`);
+          if (inp) inp.value = vi;
+          updateProgress();
+        };
+        poolEl.appendChild(chip);
+      });
+
+      const inputsEl = document.getElementById(`task${taskNum}MeaningInputs`);
+      inputsEl.innerHTML = "";
+      words.forEach((w, idx) => {
+        const safeId = w.id.replace(/\s+/g, "_");
+        const box = document.createElement("div");
+        box.className = "p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1.5";
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <label for="meaning_${taskNum}_${safeId}" class="text-sm font-bold text-pine-900">
+              ${idx + 1}. ${w.en}
+            </label>
+            <button type="button" onclick="speakUS('${w.en}')" class="text-sm hover:scale-110 transition" title="Nghe phát âm">🔊</button>
+          </div>
+          <input
+            type="text"
+            id="meaning_${taskNum}_${safeId}"
+            value="${(meanings[w.id] || "").replace(/"/g, '&quot;')}"
+            placeholder="Nhập nghĩa tiếng Việt..."
+            onfocus="state.activeMeaningInput = { task: ${taskNum}, id: '${w.id}' }"
+            oninput="updateMeaning(${taskNum}, '${w.id}', this.value)"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-xmasred-500 outline-none text-sm font-medium bg-white"
+          />
+        `;
+        inputsEl.appendChild(box);
+      });
+    }
+
+    function updateMeaning(taskNum, wordId, val) {
+      if (taskNum === 1) state.t1Meanings[wordId] = val;
+      else state.t2Meanings[wordId] = val;
+      updateProgress();
+    }
+
+    function renderTask1() { renderMatchingSection(1); renderMeaningSection(1); }
+    function renderTask2() { renderMatchingSection(2); renderMeaningSection(2); }
+
+    // =========================================================================
+    // 8. RENDERING TASK 3 & TASK 4 (SHUFFLED QUESTIONS, FIXED A/B/C/D)
+    // =========================================================================
+    function renderTask3() {
+      const container = document.getElementById("task3Questions");
+      container.innerHTML = "";
+      state.t3Order.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
+        const optsHtml = TASK3_OPTIONS.map(opt => {
+          const letter = opt.charAt(0);
+          const checked = state.t3Answers[item.id] === letter;
+          return `
+            <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border-2 cursor-pointer transition text-sm font-semibold ${
+              checked ? "border-xmasred-500 bg-rose-50 text-xmasred-700" : "border-slate-200 bg-white hover:border-pine-800/40 text-slate-700"
+            }">
+              <input type="radio" name="t3_${item.id}" value="${letter}" ${checked ? "checked" : ""} onchange="selectMCQ(3, ${item.id}, '${letter}')" class="accent-xmasred-600 w-4 h-4"/>
+              <span>${opt}</span>
+            </label>
+          `;
+        }).join("");
+        card.innerHTML = `
+          <div class="font-bold text-pine-900 text-sm sm:text-base">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-pine-800 text-gold-300 text-xs mr-2">Câu ${idx + 1}</span>
+            ${item.q}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${optsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderTask4() {
+      const container = document.getElementById("task4Questions");
+      container.innerHTML = "";
+      state.t4Order.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
+        const optsHtml = item.opts.map(opt => {
+          const letter = opt.charAt(0);
+          const checked = state.t4Answers[item.id] === letter;
+          return `
+            <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border-2 cursor-pointer transition text-sm font-semibold ${
+              checked ? "border-xmasred-500 bg-rose-50 text-xmasred-700" : "border-slate-200 bg-white hover:border-pine-800/40 text-slate-700"
+            }">
+              <input type="radio" name="t4_${item.id}" value="${letter}" ${checked ? "checked" : ""} onchange="selectMCQ(4, ${item.id}, '${letter}')" class="accent-xmasred-600 w-4 h-4"/>
+              <span>${opt}</span>
+            </label>
+          `;
+        }).join("");
+        card.innerHTML = `
+          <div class="font-bold text-pine-900 text-sm sm:text-base">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-pine-800 text-gold-300 text-xs mr-2">Câu ${idx + 1}</span>
+            ${item.q}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${optsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectMCQ(taskNum, qId, letter) {
+      if (taskNum === 3) { state.t3Answers[qId] = letter; renderTask3(); }
+      else { state.t4Answers[qId] = letter; renderTask4(); }
+      updateProgress();
+    }
+
+    // =========================================================================
+    // 9. PROGRESS & SCORING
+    // =========================================================================
+    function getCompletionCounts() {
+      const t1m = Object.keys(state.t1Matches).length;
+      const t1v = TASK1_WORDS.filter(w => (state.t1Meanings[w.id] || "").trim().length > 0).length;
+      const t2m = Object.keys(state.t2Matches).length;
+      const t2v = TASK2_WORDS.filter(w => (state.t2Meanings[w.id] || "").trim().length > 0).length;
+      const t3 = Object.keys(state.t3Answers).length;
+      const t4 = Object.keys(state.t4Answers).length;
+      return {
+        t1: t1m + t1v,
+        t2: t2m + t2v,
+        t3, t4,
+        total: t1m + t1v + t2m + t2v + t3 + t4
+      };
+    }
+
+    function updateProgress() {
+      const c = getCompletionCounts();
+      document.getElementById("progTab1").textContent = `${c.t1}/32`;
+      document.getElementById("progTab2").textContent = `${c.t2}/20`;
+      document.getElementById("progTab3").textContent = `${c.t3}/20`;
+      document.getElementById("progTab4").textContent = `${c.t4}/20`;
+      document.getElementById("overallProgressText").textContent = `${c.total} / 92 câu đã làm`;
+      document.getElementById("overallProgressBar").style.width = `${Math.round((c.total / 92) * 100)}%`;
+    }
+
+    function requestSubmitModal() {
+      const c = getCompletionCounts();
+      const remaining = 92 - c.total;
+      document.getElementById("submitModalText").innerHTML =
+        remaining > 0
+          ? `Bạn đã hoàn thành <strong>${c.total}/92</strong> câu. Còn <strong>${remaining}</strong> câu chưa làm. Bạn vẫn muốn nộp bài ngay chứ?`
+          : `Tuyệt vời! Bạn đã hoàn thành đủ <strong>92/92</strong> câu hỏi. Nhấn "Nộp bài ngay" để xem điểm.`;
+      document.getElementById("submitModal").classList.remove("hidden");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.add("hidden");
+    }
+
+    function confirmSubmitQuiz() {
+      closeSubmitModal();
+      finalizeAndSubmitQuiz();
+    }
+
+    function normalizeText(str) {
+      return (str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function finalizeAndSubmitQuiz() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.quizActive = false;
+
+      // Grade each part
+      let t1MatchCorrect = 0, t1ViCorrect = 0;
+      TASK1_WORDS.forEach(w => {
+        if (state.t1Matches[w.id] === w.id) t1MatchCorrect++;
+        if (normalizeText(state.t1Meanings[w.id]) === normalizeText(w.vi)) t1ViCorrect++;
+      });
+
+      let t2MatchCorrect = 0, t2ViCorrect = 0;
+      TASK2_WORDS.forEach(w => {
+        if (state.t2Matches[w.id] === w.id) t2MatchCorrect++;
+        if (normalizeText(state.t2Meanings[w.id]) === normalizeText(w.vi)) t2ViCorrect++;
+      });
+
+      let t3Correct = 0;
+      TASK3_DATA.forEach(q => { if (state.t3Answers[q.id] === q.ans) t3Correct++; });
+
+      let t4Correct = 0;
+      TASK4_DATA.forEach(q => { if (state.t4Answers[q.id] === q.ans) t4Correct++; });
+
+      const totalCorrect = t1MatchCorrect + t1ViCorrect + t2MatchCorrect + t2ViCorrect + t3Correct + t4Correct;
+      const score10 = Number(((totalCorrect / 92) * 10).toFixed(2));
+
+      // Save to Firebase & localStorage
+      saveStudentScore(score10);
+
+      // Render Results View
+      document.getElementById("resStudentName").textContent = state.studentName;
+      document.getElementById("resStudentClass").textContent = state.studentClass;
+      document.getElementById("resAttempt").textContent = state.attemptNumber;
+      document.getElementById("resTotalScore").textContent = score10.toFixed(2);
+
+      const circle = document.getElementById("resScoreCircle");
+      const msg = document.getElementById("resMotivationMsg");
+      const icon = document.getElementById("resultBadgeIcon");
+
+      if (score10 >= 8.0) {
+        icon.textContent = "🎉🏆";
+        circle.className = "mt-6 inline-flex flex-col items-center justify-center w-44 h-44 rounded-full border-8 border-emerald-500 bg-emerald-50 shadow-xl";
+        msg.className = "mt-5 text-base sm:text-lg font-bold px-5 py-3 rounded-2xl inline-block bg-emerald-100 text-emerald-800 border border-emerald-300";
+        msg.textContent = "Xuất sắc! Chúc mừng bạn đã đạt trên 8.0 điểm. Giáng sinh an lành! 🎄";
+        fireConfetti();
+      } else {
+        icon.textContent = "💪🎅";
+        circle.className = "mt-6 inline-flex flex-col items-center justify-center w-44 h-44 rounded-full border-8 border-amber-500 bg-amber-50 shadow-xl";
+        msg.className = "mt-5 text-base sm:text-lg font-bold px-5 py-3 rounded-2xl inline-block bg-amber-100 text-amber-900 border border-amber-300";
+        msg.textContent = "Cố gắng thêm chút nữa nhé! Khuyến khích bạn làm lại bài để đạt trên 8.0 điểm!";
+      }
+
+      const breakdown = [
+        { label: "Task 1A (Nối hình)", val: `${t1MatchCorrect}/16` },
+        { label: "Task 1B (Nghĩa TV)", val: `${t1ViCorrect}/16` },
+        { label: "Task 2A (Nối hình)", val: `${t2MatchCorrect}/10` },
+        { label: "Task 2B (Nghĩa TV)", val: `${t2ViCorrect}/10` },
+        { label: "Task 3 (Chọn thì)", val: `${t3Correct}/20` },
+        { label: "Task 4 (Quá khứ đơn)", val: `${t4Correct}/20` }
+      ];
+      document.getElementById("resBreakdown").innerHTML = breakdown.map(b => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-700">${b.label}</span>
+          <span class="text-base font-extrabold text-pine-900">${b.val}</span>
+        </div>
+      `).join("");
+
+      switchView("results");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 10. FIREBASE & LOCALSTORAGE SYNC
+    // =========================================================================
+    function loadLocalRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalRecords(map) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.warn("localStorage error:", e);
+      }
+    }
+
+    function saveStudentScore(score) {
+      const key = normalizeKey(state.studentClass, state.studentName);
+      const localMap = loadLocalRecords();
+      const prev = localMap[key] || {
+        studentName: state.studentName,
+        studentClass: state.studentClass,
+        attempts: 0,
+        scores: [],
+        bestScore: 0,
+        lastUpdated: ""
+      };
+
+      const scores = Array.isArray(prev.scores) ? [...prev.scores] : [];
+      scores.push(score);
+      const record = {
+        studentName: state.studentName,
+        studentClass: state.studentClass,
+        attempts: scores.length,
+        scores: scores,
+        bestScore: Math.max(...scores),
+        lastUpdated: formatNow()
+      };
+
+      // Save locally first
+      localMap[key] = record;
+      saveLocalRecords(localMap);
+
+      // Sync to Firebase
+      if (db) {
+        db.ref(`${FIREBASE_PATH}/${key}`).set(record)
+          .then(() => {
+            showToast("Đã đồng bộ điểm lên Firebase thành công!", "success");
+            updateFirebaseBadge(true, "Đã lưu Firebase");
+          })
+          .catch(err => {
+            console.warn("Firebase write error:", err);
+            showToast("Đã lưu điểm vào máy (Local). Chưa thể kết nối Firebase.", "warn");
+          });
+      } else {
+        showToast("Đã lưu điểm vào bộ nhớ Local.", "info");
+      }
+    }
+
+    function syncScoreboard(notify = false) {
+      const localMap = loadLocalRecords();
+      const mergeAndRender = (fbMap) => {
+        const merged = { ...localMap };
+        if (fbMap && typeof fbMap === "object") {
+          Object.entries(fbMap).forEach(([k, v]) => {
+            if (!merged[k] || (v.attempts || 0) >= (merged[k].attempts || 0)) {
+              merged[k] = v;
+            }
+          });
+          saveLocalRecords(merged);
+        }
+        state.scoreboardRecords = Object.values(merged).sort((a, b) =>
+          (a.studentClass || "").localeCompare(b.studentClass || "", "vi") ||
+          (a.studentName || "").localeCompare(b.studentName || "", "vi")
+        );
+        renderScoreboardTable();
+        if (notify) showToast("Đã đồng bộ bảng điểm mới nhất!", "success");
+      };
+
+      if (db) {
+        db.ref(FIREBASE_PATH).once("value")
+          .then(snap => mergeAndRender(snap.val() || {}))
+          .catch(() => mergeAndRender(null));
+      } else {
+        mergeAndRender(null);
+      }
+    }
+
+    function renderScoreboardTable() {
+      const q = (document.getElementById("teacherSearch").value || "").trim().toLowerCase();
+      const list = state.scoreboardRecords.filter(r =>
+        (r.studentName || "").toLowerCase().includes(q) ||
+        (r.studentClass || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("statTotalStudents").textContent = list.length;
+      document.getElementById("statAbove8").textContent = list.filter(r => Number(r.bestScore) >= 8).length;
+
+      const tbody = document.getElementById("scoreboardBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">Chưa có dữ liệu điểm nào.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, idx) => {
+        const scores = Array.isArray(r.scores) ? r.scores : [];
+        const fmt = v => (v === undefined || v === null) ? "-" : Number(v).toFixed(2);
+        const best = Number(r.bestScore || 0);
+        return `
+          <tr class="hover:bg-emerald-50/60 transition">
+            <td class="px-3 py-2.5 border border-slate-200 text-center font-semibold">${idx + 1}</td>
+            <td class="px-4 py-2.5 border border-slate-200 font-bold text-pine-900">${r.studentName || ""}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center font-semibold">${r.studentClass || ""}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center">${r.attempts || scores.length}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center">${fmt(scores[0])}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center">${fmt(scores[1])}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center">${fmt(scores[2])}</td>
+            <td class="px-3 py-2.5 border border-slate-200 text-center font-extrabold ${best >= 8 ? 'text-emerald-700' : 'text-xmasred-600'}">${best.toFixed(2)}</td>
+            <td class="px-4 py-2.5 border border-slate-200 text-center text-xs text-slate-600 whitespace-nowrap">${r.lastUpdated || ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 11. EXCEL (.xls) EXPORT (Proper UTF-8 HTML Table for Excel)
+    // =========================================================================
+    function exportScoreboardExcel() {
+      const records = state.scoreboardRecords;
+      if (!records.length) {
+        showToast("Chưa có dữ liệu để xuất Excel!", "warn");
+        return;
+      }
+
+      const escapeHtml = s => String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      const rowsHtml = records.map((r, i) => {
+        const scores = Array.isArray(r.scores) ? r.scores : [];
+        const fmt = v => (v === undefined || v === null) ? "" : Number(v).toFixed(2);
+        return `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${escapeHtml(r.studentName)}</td>
+            <td style="text-align:center;">${escapeHtml(r.studentClass)}</td>
+            <td style="text-align:center;">${r.attempts || scores.length}</td>
+            <td style="text-align:center;">${fmt(scores[0])}</td>
+            <td style="text-align:center;">${fmt(scores[1])}</td>
+            <td style="text-align:center;">${fmt(scores[2])}</td>
+            <td style="text-align:center;font-weight:bold;">${fmt(r.bestScore)}</td>
+            <td style="text-align:center;">${escapeHtml(r.lastUpdated)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+            th { background-color: #0f3d2e; color: #fde68a; font-weight: bold; border: 1px solid #0a291f; padding: 8px; }
+            td { border: 1px solid #94a3b8; padding: 6px; mso-number-format:"\\@"; }
+          </style>
+        </head>
+        <body>
+          <h3>BẢNG ĐIỂM LUYỆN TẬP 3 - TRƯỜNG TCCN HẢI PHÒNG</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Họ và tên học sinh</th>
+                <th>Lớp</th>
+                <th>Số lần làm</th>
+                <th>Điểm Lần 1</th>
+                <th>Điểm Lần 2</th>
+                <th>Điểm Lần 3</th>
+                <th>Điểm cao nhất</th>
+                <th>Cập nhật gần nhất</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", excelTemplate], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Bang_diem_Luyen_tap_3_TCCN_Hai_Phong.xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất file Excel (.xls) thành công!", "success");
+    }
+
+    // Initialize on load
+    window.addEventListener("load", () => {
+      createSnowflakes();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+      syncScoreboard(false);
+    });
+  </script>
+</body>
+</html>
